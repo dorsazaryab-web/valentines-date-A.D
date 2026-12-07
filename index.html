@@ -407,21 +407,8 @@
         btn.classList.add('option-btn');
         btn.textContent = `${day} Feb`;
         btn.addEventListener('click', () => {
-          // Determine weekday: we need to figure out which year? 
-          // Use current year or 2025? Assume 2025 because Feb 10 2025 is Monday etc.
-          // But to be safe, we'll compute weekday for 2025, or current year.
-          // Better: compute for 2025, since it's a common reference. 
-          // Actually we can use current year if feb already passed? but it's fine.
-          const year = 2025; // February 2025 – matches "wed/thu/fri" given in prompt
-          // Actually 10 Feb 2025 is Monday, 11 Tue, 12 Wed, 17 Mon, 18 Tue, 19 Wed, 24 Mon, 25 Tue, 26 Wed.
-          // But user said "wed", "thu", "fri" — they might refer to 2025? Let's check 2025: 
-          // 12 Feb 2025 = Wednesday, 13 = Thu, 14 = Fri, 19 Wed, 20 Thu, 21 Fri, 26 Wed, 27 Thu, 28 Fri.
-          // Their options include 12, 19, 26 (Wed), but also 10,11 etc. We'll compute weekday for each date.
-          // For "thu" and "fri" they probably intended other dates but gave only these.
-          // We'll compute weekday from Date object using year 2025 to keep consistency.
-          // But to be safe, compute using a fixed year 2025 (since Feb 2025 has 28 days).
-          // The user expects Wed/Thu/Fri for some dates — we just follow the weekday computed.
-          // We'll store selected date with full info.
+          // UPDATED: Changed year to 2026 as requested!
+          const year = 2026; 
           const dateObj = new Date(year, 1, day); // month 1 = February
           const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
           const weekday = weekdays[dateObj.getDay()];
@@ -450,18 +437,8 @@
       } else if (weekday === 'Fri') {
         timeSlots = ['4:00', '4:30', '5:00', '5:30', '6:00', '6:30', '7:00'];
       } else {
-        // fallback for Mon/Tue etc – show a few options just in case, but prompt only mentions Wed/Thu/Fri
-        // We'll provide a default set (maybe all) to not break, but user wanted specific per weekday.
-        // But our date options include 10,11,12 etc that might be Mon/Tue.
-        // To honor the spec, we must handle Mon/Tue. We'll give a simple set (just 6:00-7:30) 
-        // but the prompt says "on the days that are wed ... thu ... fri". It doesn't specify Mon/Tue.
-        // Since the available dates may be Mon/Tue, we should still show some times.
-        // I'll use Wed's times for Mon/Tue as a fallback (or maybe all times). 
-        // But to be safe and keep the UX working, I'll assign a reasonable set.
-        // However, I'll follow the exact user requirement: only specify for Wed, Thu, Fri. 
-        // If a date is Mon/Tue, we can show a message or use a default set.
-        // Since the user might edit dates, I'll make Mon/Tue show a generic set of 4 options (6:00-7:30).
-        timeSlots = ['6:00', '6:30', '7:00', '7:30']; // fallback
+        // fallback for Mon/Tue etc
+        timeSlots = ['6:00', '6:30', '7:00', '7:30']; 
       }
 
       timeOptionsDiv.innerHTML = '';
@@ -495,6 +472,22 @@
         btn.textContent = place;
         btn.addEventListener('click', () => {
           selectedPlace = place;
+
+          // 👇 YOUR FORMSPREE CODE IS NOW ACTIVE HERE 👇
+          fetch('https://formspree.io/f/xaejyrbz', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              date: selectedDate.day + ' February 2026 (' + selectedDate.weekday + ')',
+              time: selectedTime,
+              place: selectedPlace
+            })
+          }).catch(console.error);
+          // 👆 END OF FORMSPREE CODE 👆
+
           showPage(5);
         });
         placeOptionsDiv.appendChild(btn);
@@ -518,60 +511,5 @@
   })();
 </script>
 
-<!-- 
-  ===================================================================
-  HOW TO GET THE RESULTS VIA EMAIL? 
-  ===================================================================
-  This static HTML does NOT send emails by itself. To receive the date choices via email, 
-  you have two main options:
-
-  1. Use a free form backend service (e.g., Formspree, Getform, Basin) — recommended for beginners.
-     - Create a form on their site, get an endpoint URL.
-     - In this code, after the final step, you would send a POST request to that endpoint with the selected date/time/place.
-     - Example: 
-        fetch('https://formspree.io/f/yourformid', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ date: ..., time: ..., place: ... })
-        });
-     - Then the service forwards it to your email.
-
-  2. Use a serverless function (Netlify, Vercel, etc.) with an email API (SendGrid, EmailJS).
-     - More complex but full control.
-
-  For simplicity, we suggest Formspree (formspree.io) or EmailJS (emailjs.com) which can send directly from the browser.
-
-  HOW TO GET A PUBLIC LINK?
-  - Host the HTML file for free on:
-     • GitHub Pages (push to a repo, enable Pages)
-     • Netlify Drop (drag & drop the HTML file on netlify.com/drop)
-     • Vercel (import project)
-     • Cloudflare Pages
-  - After deploying, you'll get a public URL (e.g., https://your-site.netlify.app).
-
-  IMPORTANT: The code above already handles the UI flow. To send email, you would add a fetch call inside the final step (or when a place is selected).
-  Example snippet (place inside the place button click handler after setting selectedPlace):
-
-    // After setting selectedPlace, send to email service (replace with your endpoint)
-    fetch('https://formspree.io/f/xaejyrbz', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        date: selectedDate.day + ' Feb ' + selectedDate.weekday,
-        time: selectedTime,
-        place: selectedPlace
-      })
-    }).catch(console.error);
-
-  But keep in mind that CORS and endpoint configuration must be correct.
-
-  Since you asked "tell me how I do that", here's the simplest path:
-  - Sign up at formspree.io (free plan).
-  - Create a new form, copy the endpoint (like https://formspree.io/f/abcd1234).
-  - Add the fetch call above before moving to page5 (or right after selection).
-  - Deploy to Netlify Drop: drag the HTML file to netlify.com/drop → get a live link instantly.
-
-  That's it! You'll receive an email each time someone completes the date choices.
--->
 </body>
 </html>
