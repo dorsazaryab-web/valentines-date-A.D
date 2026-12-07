@@ -471,12 +471,34 @@
       datetimeHint.textContent = `${day} Feb (${weekday}) at ${selectedTime}`;
 
       placeOptionsDiv.innerHTML = '';
-      places.forEach((place, idx) => {
+      places.forEach((place) => {
         const btn = document.createElement('button');
         btn.classList.add('place-btn');
-        btn.textContent = place;
+        
+        // This correctly pulls the name and the image from the list above
+        btn.innerHTML = `<img src="${place.img}" alt="${place.name}"> <span>${place.name}</span>`;
+        
         btn.addEventListener('click', () => {
-          selectedPlace = place;
+          selectedPlace = place.name; // This makes sure the email sends the text, not [object Object]
+
+          // Send to Formspree
+          fetch('https://formspree.io/f/xaejyrbz', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              date: selectedDate.day + ' February 2026 (' + selectedDate.weekday + ')',
+              time: selectedTime,
+              place: selectedPlace
+            })
+          }).catch(console.error);
+
+          showPage(5);
+        });
+        placeOptionsDiv.appendChild(btn);
+      });
 
           // 👇 YOUR FORMSPREE CODE IS NOW ACTIVE HERE 👇
           fetch('https://formspree.io/f/xaejyrbz', {
