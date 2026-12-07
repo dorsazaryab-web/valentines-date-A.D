@@ -95,6 +95,7 @@
       position: relative;
       transition: all 0.1s ease;
       cursor: default;
+      pointer-events: none; 
     }
 
     .options-grid {
@@ -135,7 +136,7 @@
 
     .place-btn {
       background: white;
-      padding: 18px 28px;
+      padding: 12px;
       border-radius: 28px;
       border: 2px solid #ffb3c1;
       color: #a12e4a;
@@ -143,14 +144,25 @@
       font-size: 1.2rem;
       cursor: pointer;
       transition: all 0.15s;
-      min-width: 120px;
+      min-width: 140px;
       box-shadow: 0 6px 12px rgba(255, 160, 170, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
 
     .place-btn:hover {
       background: #fff0f3;
       border-color: #ff6b81;
       transform: scale(1.02);
+    }
+
+    .place-btn img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 18px;
     }
 
     .final-message {
@@ -200,16 +212,6 @@
       font-weight: 500;
     }
 
-    /* specific to keep no button from jumping too far */
-    .btn-group {
-      position: relative;
-    }
-
-    .btn-no {
-      pointer-events: none; /* actual movement handled by JS, but clicks are ignored anyway */
-    }
-
-    /* Make sure elements are large enough for mobile */
     @media (max-width: 500px) {
       .card { padding: 1.8rem 1rem; }
       h1 { font-size: 1.8rem; }
@@ -220,25 +222,21 @@
 <body>
 
 <div class="card">
-  <!-- PAGE 1: Will you date me -->
   <div id="page1" class="page">
-    <h1>Will you come on a date with me? 💌</h1>
+    <h1>Avina
+    my dear wife will you come on a date with me?</h1>
     <div class="btn-group">
-      <button id="yesBtn" class="btn btn-yes">Yes Ofc 🥰</button>
-      <button id="noBtn" class="btn btn-no">No I don't love you</button>
+      <button id="yesBtn" class="btn btn-yes">Yes Ofc honey</button>
+      <button id="noBtn" class="btn btn-no">No I don't love you any more</button>
     </div>
   </div>
 
-  <!-- PAGE 2: Choose a date (February) -->
   <div id="page2" class="page hidden">
     <h2>Choose a date 💕</h2>
-    <div class="options-grid" id="dateOptions">
-      <!-- filled by js -->
-    </div>
+    <div class="options-grid" id="dateOptions"></div>
     <div class="back-link" id="backToPage1">← back</div>
   </div>
 
-  <!-- PAGE 3: Choose time (depends on weekday of chosen date) -->
   <div id="page3" class="page hidden">
     <h2 id="timePageTitle">Choose a time ⏰</h2>
     <div id="dateHint" class="selected-info"></div>
@@ -246,17 +244,13 @@
     <div class="back-link" id="backToPage2">← change date</div>
   </div>
 
-  <!-- PAGE 4: Choose place -->
   <div id="page4" class="page hidden">
     <h2>Choose a place 📍</h2>
     <div id="datetimeHint" class="selected-info" style="margin-bottom: 8px;"></div>
-    <div class="place-grid" id="placeOptions">
-      <!-- 4 places -->
-    </div>
+    <div class="place-grid" id="placeOptions"></div>
     <div class="back-link" id="backToPage3">← change time</div>
   </div>
 
-  <!-- PAGE 5: Final thanks -->
   <div id="page5" class="page hidden">
     <div class="final-message">Thanks honey<br>see you later 💖</div>
     <div class="sub-message" id="finalSummary"></div>
@@ -266,12 +260,10 @@
 
 <script>
   (function() {
-    // ---------- state ----------
     let selectedDate = null;
     let selectedTime = null;
     let selectedPlace = null;
 
-    // Elements
     const page1 = document.getElementById('page1');
     const page2 = document.getElementById('page2');
     const page3 = document.getElementById('page3');
@@ -285,12 +277,10 @@
     const timeOptionsDiv = document.getElementById('timeOptions');
     const placeOptionsDiv = document.getElementById('placeOptions');
 
-    const timePageTitle = document.getElementById('timePageTitle');
     const dateHint = document.getElementById('dateHint');
     const datetimeHint = document.getElementById('datetimeHint');
     const finalSummary = document.getElementById('finalSummary');
 
-    // Back links
     document.getElementById('backToPage1').addEventListener('click', () => showPage(1));
     document.getElementById('backToPage2').addEventListener('click', () => showPage(2));
     document.getElementById('backToPage3').addEventListener('click', () => showPage(3));
@@ -299,48 +289,36 @@
       showPage(1);
     });
 
-    // ---------- No button run away ----------
     function moveNoButton() {
       if (!noBtn) return;
-      // get viewport size and button size
       const btnRect = noBtn.getBoundingClientRect();
       const btnWidth = btnRect.width;
       const btnHeight = btnRect.height;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
 
-      // Generate random position within viewport with margins
       const maxX = vw - btnWidth - 20;
       const maxY = vh - btnHeight - 20;
       const randomX = Math.max(10, Math.min(Math.random() * maxX, maxX));
       const randomY = Math.max(10, Math.min(Math.random() * maxY, maxY));
 
-      // Apply fixed positioning so it can go anywhere
       noBtn.style.position = 'fixed';
       noBtn.style.left = randomX + 'px';
       noBtn.style.top = randomY + 'px';
       noBtn.style.transition = 'left 0.12s ease, top 0.12s ease';
     }
 
-    // Attach mouse enter / touch / click to move and prevent click
     noBtn.addEventListener('mouseenter', moveNoButton);
     noBtn.addEventListener('touchstart', (e) => {
       e.preventDefault();
       moveNoButton();
     }, { passive: false });
-    noBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      moveNoButton();
-    });
 
-    // Also move when mouse gets close (mousemove on document) - optional extra protection
     document.addEventListener('mousemove', (e) => {
-      // only if page1 visible and noBtn exists
       if (page1.classList.contains('hidden')) return;
       const btnRect = noBtn.getBoundingClientRect();
       const mouseX = e.clientX;
       const mouseY = e.clientY;
-      // If mouse within 60px of the button, move it
       const distX = Math.abs(mouseX - (btnRect.left + btnRect.width/2));
       const distY = Math.abs(mouseY - (btnRect.top + btnRect.height/2));
       if (distX < 100 && distY < 100) {
@@ -348,14 +326,12 @@
       }
     });
 
-    // Reset position on page show (page1)
     function resetNoButtonPosition() {
       noBtn.style.position = 'relative';
       noBtn.style.left = 'auto';
       noBtn.style.top = 'auto';
     }
 
-    // ---------- page navigation ----------
     function showPage(num) {
       page1.classList.add('hidden');
       page2.classList.add('hidden');
@@ -381,23 +357,19 @@
       }
     }
 
-    // ---------- reset state ----------
     function resetState() {
       selectedDate = null;
       selectedTime = null;
       selectedPlace = null;
-      // hide any extra info
       dateHint.textContent = '';
       datetimeHint.textContent = '';
     }
 
-    // ---------- yes button ----------
     yesBtn.addEventListener('click', () => {
       resetState();
       showPage(2);
     });
 
-    // ---------- Date options (10,11,12,17,18,19,24,25,26 Feb) ----------
     const febDates = [10, 11, 12, 17, 18, 19, 24, 25, 26];
 
     function renderDateOptions() {
@@ -407,20 +379,17 @@
         btn.classList.add('option-btn');
         btn.textContent = `${day} Feb`;
         btn.addEventListener('click', () => {
-          // UPDATED: Changed year to 2026 as requested!
           const year = 2026; 
-          const dateObj = new Date(year, 1, day); // month 1 = February
+          const dateObj = new Date(year, 1, day); 
           const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
           const weekday = weekdays[dateObj.getDay()];
           selectedDate = { day, year, weekday, dateObj };
-          // move to time page
           showPage(3);
         });
         dateOptionsDiv.appendChild(btn);
       });
     }
 
-    // ---------- Time options based on selected date weekday ----------
     function renderTimeOptions() {
       if (!selectedDate) {
         showPage(2);
@@ -437,7 +406,6 @@
       } else if (weekday === 'Fri') {
         timeSlots = ['4:00', '4:30', '5:00', '5:30', '6:00', '6:30', '7:00'];
       } else {
-        // fallback for Mon/Tue etc
         timeSlots = ['6:00', '6:30', '7:00', '7:30']; 
       }
 
@@ -454,9 +422,8 @@
       });
     }
 
-    // ---------- Place options (4 places) ----------
-    const places =  [
-      { name: 'Fam shik', img: 'Screenshot(90).png' },
+    const places = [
+      { name: 'Fam shik', img: 'Screenshot (90).png' },
       { name: 'Place 2', img: 'place2.jpg' },
       { name: 'Place 3', img: 'place3.jpg' },
       { name: 'Place 4', img: 'place4.jpg' }
@@ -471,17 +438,16 @@
       datetimeHint.textContent = `${day} Feb (${weekday}) at ${selectedTime}`;
 
       placeOptionsDiv.innerHTML = '';
+      
       places.forEach((place) => {
         const btn = document.createElement('button');
         btn.classList.add('place-btn');
         
-        // This correctly pulls the name and the image from the list above
         btn.innerHTML = `<img src="${place.img}" alt="${place.name}"> <span>${place.name}</span>`;
         
         btn.addEventListener('click', () => {
-          selectedPlace = place.name; // This makes sure the email sends the text, not [object Object]
+          selectedPlace = place.name; 
 
-          // Send to Formspree
           fetch('https://formspree.io/f/xaejyrbz', {
             method: 'POST',
             headers: {
@@ -494,26 +460,6 @@
               place: selectedPlace
             })
           }).catch(console.error);
-
-          showPage(5);
-        });
-        placeOptionsDiv.appendChild(btn);
-      });
-
-          // 👇 YOUR FORMSPREE CODE IS NOW ACTIVE HERE 👇
-          fetch('https://formspree.io/f/xaejyrbz', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
-            },
-            body: JSON.stringify({
-              date: selectedDate.day + ' February 2026 (' + selectedDate.weekday + ')',
-              time: selectedTime,
-              place: selectedPlace
-            })
-          }).catch(console.error);
-          // 👆 END OF FORMSPREE CODE 👆
 
           showPage(5);
         });
@@ -521,7 +467,6 @@
       });
     }
 
-    // ---------- Final page ----------
     function renderFinal() {
       if (!selectedDate || !selectedTime || !selectedPlace) {
         showPage(2);
@@ -531,8 +476,6 @@
       finalSummary.textContent = `📅 ${day} Feb (${weekday}) · ⏰ ${selectedTime} · 📍 ${selectedPlace}`;
     }
 
-    // ---------- init ----------
-    // ensure no button initial position relative
     resetNoButtonPosition();
     showPage(1);
   })();
